@@ -136,6 +136,32 @@
     - { key: wvous-br-modifier, value: 1048576 }
   notify: Restart Dock
 
+# MISSION CONTROL
+# Group windows by application: AeroSpace parks hidden-workspace windows in
+# the screen's bottom-right corner, which makes Mission Control shrink every
+# thumbnail; grouping by app is the documented workaround
+# (https://nikitabobko.github.io/AeroSpace/guide#note-on-mission-control)
+- name: Group Mission Control windows by application
+  community.general.osx_defaults:
+    domain: com.apple.dock
+    key: expose-group-apps
+    type: boolean
+    value: true
+    state: present
+  notify: Restart Dock
+
+# Displays have separate Spaces: AeroSpace guide 4.3 recommends disabling it
+# (multi-monitor focus bugs, performance). Takes effect only after logout.
+# https://nikitabobko.github.io/AeroSpace/guide#note-on-displays-have-separate-spaces
+- name: Disable Displays have separate Spaces
+  community.general.osx_defaults:
+    domain: com.apple.spaces
+    key: spans-displays
+    type: boolean
+    value: true
+    state: present
+  notify: Restart SystemUIServer
+
 # SCREENSHOTS
 - name: Disable the shadow on window screenshots
   community.general.osx_defaults:
@@ -169,6 +195,24 @@
   community.general.osx_defaults:
     domain: NSGlobalDomain
     key: AppleShowAllExtensions
+    type: boolean
+    value: true
+    state: present
+  notify: Restart Finder
+
+- name: Show the Finder status bar
+  community.general.osx_defaults:
+    domain: com.apple.finder
+    key: ShowStatusBar
+    type: boolean
+    value: true
+    state: present
+  notify: Restart Finder
+
+- name: Show the Finder path bar
+  community.general.osx_defaults:
+    domain: com.apple.finder
+    key: ShowPathbar
     type: boolean
     value: true
     state: present
