@@ -27,6 +27,10 @@
 - name: Import terminal tasks
   ansible.builtin.import_tasks: "terminal.yml"
 
+- name: Import iTerm2 preferences tasks
+  ansible.builtin.import_tasks: "iterm2.yml"
+  tags: [iterm2]
+
 - name: Import karabiner tasks
   ansible.builtin.import_tasks: "karabiner.yml"
 
