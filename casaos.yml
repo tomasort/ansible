@@ -34,3 +34,7 @@
     - role: geerlingguy.docker
       become: true
       tags: [docker]
+    # Runs after docker (needs the compose plugin) and after common
+    # (installs tailscale). Requires the secrets in roles/livesync/vars/vault.yml.
+    - role: livesync
+      tags: [livesync]

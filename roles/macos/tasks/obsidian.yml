@@ -1,0 +1,85 @@
+---
+# Obsidian has no Ansible module: a vault is configured by plain JSON files in
+# <vault>/.obsidian, and community plugins are release assets in
+# .obsidian/plugins/<id>/. The plugin/theme list lives in vars/obsidian.yml.
+#
+# Obsidian rewrites this tree when it exits, so it must be closed while we run.
+# The .obsidian/workspace.json and hotkeys.json are left alone: Obsidian owns them.
+
+- name: Load Obsidian config data
+  ansible.builtin.include_vars: obsidian.yml
+
+- name: Check whether Obsidian is running
+  ansible.builtin.command: pgrep -x Obsidian
+  register: macos_obsidian_proc
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Require Obsidian to be quit before writing its config
+  ansible.builtin.assert:
+    that: macos_obsidian_proc.rc != 0
+    fail_msg: "Quit Obsidian first; it overwrites .obsidian when it exits."
+
+- name: Ensure Obsidian config directories exist
+  ansible.builtin.file:
+    path: "{{ macos_obsidian_vault }}/.obsidian/{{ item }}"
+    state: directory
+    mode: "0755"
+  loop: [plugins, themes]
+
+- name: Write core Obsidian config
+  ansible.builtin.copy:
+    dest: "{{ macos_obsidian_vault }}/.obsidian/{{ item.file }}"
+    content: "{{ item.data | to_nice_json }}\n"
+    mode: "0644"
+  loop:
+    - { file: app.json, data: "{{ macos_obsidian_app }}" }
+    - { file: appearance.json, data: "{{ macos_obsidian_appearance }}" }
+    - { file: core-plugins.json, data: "{{ macos_obsidian_core_plugins }}" }
+    - file: community-plugins.json
+      data: "{{ macos_obsidian_plugins | selectattr('enabled') | map(attribute='id') | list }}"
+
+- name: Ensure community plugin directories exist
+  ansible.builtin.file:
+    path: "{{ macos_obsidian_vault }}/.obsidian/plugins/{{ item.id }}"
+    state: directory
+    mode: "0755"
+  loop: "{{ macos_obsidian_plugins }}"
+  loop_control:
+    label: "{{ item.id }}"
+
+# force lets a version bump replace the file; get_url still reports unchanged
+# when the content is identical (no needless churn), but always checks upstream.
+- name: Install community plugin release files
+  ansible.builtin.get_url:
+    url: "https://github.com/{{ item.0.repo }}/releases/download/{{ item.0.version }}/{{ item.1 }}"
+    dest: "{{ macos_obsidian_vault }}/.obsidian/plugins/{{ item.0.id }}/{{ item.1 }}"
+    mode: "0644"
+    force: true
+  loop: "{{ macos_obsidian_plugins | subelements('files') }}"
+  loop_control:
+    label: "{{ item.0.id }}/{{ item.1 }}"
+
+- name: Seed plugin settings from vars (skips anything without a data key)
+  ansible.builtin.copy:
+    dest: "{{ macos_obsidian_vault }}/.obsidian/plugins/{{ item.id }}/data.json"
+    content: "{{ item.data | to_nice_json }}\n"
+    mode: "0600"
+  loop: "{{ macos_obsidian_plugins | selectattr('data', 'defined') | list }}"
+  loop_control:
+    label: "{{ item.id }}"
+
+- name: Ensure theme directory exists
+  ansible.builtin.file:
+    path: "{{ macos_obsidian_vault }}/.obsidian/themes/{{ macos_obsidian_theme.name }}"
+    state: directory
+    mode: "0755"
+
+- name: Install theme files
+  ansible.builtin.get_url:
+    url: "https://raw.githubusercontent.com/{{ macos_obsidian_theme.repo }}/{{ macos_obsidian_theme.version }}/{{ item }}"
+    dest: "{{ macos_obsidian_vault }}/.obsidian/themes/{{ macos_obsidian_theme.name }}/{{ item }}"
+    mode: "0644"
+    force: true
+  loop: [manifest.json, theme.css]

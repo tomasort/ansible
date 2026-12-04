@@ -1,0 +1,105 @@
+---
+# Self-hosted LiveSync (CouchDB) for Obsidian. Devices reach it through the
+# tailnet over HTTPS: `tailscale serve` terminates TLS with a cert Tailscale
+# obtains and renews automatically, so mobile Obsidian (which requires a valid
+# certificate) can connect without exposing anything to the internet.
+- name: Load LiveSync secrets
+  ansible.builtin.include_vars: vault.yml
+
+- name: Ensure LiveSync dirs exist (CouchDB writes as uid 5984)
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ livesync_couchdb_uid }}"
+    group: "{{ livesync_couchdb_uid }}"
+    mode: "0750"
+  loop:
+    - "{{ livesync_dir }}"
+    - "{{ livesync_dir }}/data"
+  become: true
+
+- name: Deploy docker compose file
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: "{{ livesync_dir }}/compose.yml"
+    mode: "0600"
+  become: true
+
+- name: Start CouchDB
+  community.docker.docker_compose_v2:
+    project_src: "{{ livesync_dir }}"
+    state: present
+    pull: missing
+  become: true
+
+- name: Wait for CouchDB to answer
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ livesync_port }}/_up"
+    status_code: 200
+  register: livesync_up
+  until: livesync_up.status == 200
+  retries: 30
+  delay: 2
+  changed_when: false
+
+# Re-applies CouchDB config (auth, CORS, request sizes) and ensures the
+# LiveSync database + version doc exist. Idempotent, so it runs every play.
+# Deno runs in a throwaway container so nothing extra is installed on the host.
+- name: Provision CouchDB for LiveSync
+  community.docker.docker_container:
+    name: livesync-provision
+    image: denoland/deno:latest
+    state: started
+    detach: false
+    cleanup: true
+    network_mode: host
+    env:
+      hostname: "http://127.0.0.1:{{ livesync_port }}"
+      username: "{{ livesync_db_user }}"
+      password: "{{ livesync_db_password }}"
+      database: "{{ livesync_db_name }}"
+    command: >-
+      run --minimum-dependency-age=0 --allow-env --allow-net
+      https://raw.githubusercontent.com/vrtmrz/obsidian-livesync/main/utils/couchdb/provision.ts
+  become: true
+  changed_when: false
+  no_log: true
+
+- name: Read current Tailscale state
+  ansible.builtin.command: tailscale status --json
+  become: true
+  register: livesync_ts_state
+  changed_when: false
+  failed_when: false
+
+- name: Connect this node to the tailnet
+  ansible.builtin.command:
+    argv:
+      - tailscale
+      - up
+      - "--authkey={{ livesync_ts_authkey }}"
+      - "--hostname={{ livesync_ts_hostname }}"
+      - --accept-dns=false
+  become: true
+  when: >-
+    livesync_ts_state.rc != 0 or
+    (livesync_ts_state.stdout | from_json).BackendState != 'Running'
+  changed_when: false
+  no_log: true
+
+- name: Expose CouchDB over HTTPS on the tailnet
+  ansible.builtin.command: tailscale serve --bg {{ livesync_port }}
+  become: true
+  changed_when: false
+
+- name: Read this node's tailnet DNS name
+  ansible.builtin.command: tailscale status --json
+  become: true
+  register: livesync_ts_status
+  changed_when: false
+
+- name: Show the LiveSync server URL
+  ansible.builtin.debug:
+    msg:
+      - "LiveSync server: https://{{ (livesync_ts_status.stdout | from_json).Self.DNSName | trim('.') }}"
+      - "Obsidian: install 'Self-hosted LiveSync', enter that URL, DB '{{ livesync_db_name }}', user '{{ livesync_db_user }}'."

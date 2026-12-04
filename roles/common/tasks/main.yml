@@ -152,3 +152,7 @@
 - name: Include docker-sbx tasks
   ansible.builtin.import_tasks: "docker-sbx.yml"
   tags: [docker-sbx]
+
+- name: Include Tailscale tasks
+  ansible.builtin.import_tasks: "tailscale.yml"
+  tags: [tailscale]

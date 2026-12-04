@@ -1,0 +1,225 @@
+---
+# Snapshot of the Obsidian vault on the reference machine
+# (~/Documents/Obsidian Vault/.obsidian), captured from the installed
+# manifests + the community plugin registry (id -> GitHub repo).
+# Loaded by tasks/obsidian.yml with include_vars.
+macos_obsidian_vault: "{{ home }}/Documents/Obsidian Vault"
+
+# Core vault config (.obsidian/*.json). Edit here, not in Obsidian, if this
+# file is meant to be the source of truth.
+macos_obsidian_app:
+  vimMode: true
+  showLineNumber: true
+  strictLineBreaks: true
+  readableLineLength: false
+  attachmentFolderPath: "./"
+  alwaysUpdateLinks: true
+  newFileLocation: current
+
+macos_obsidian_appearance:
+  accentColor: ""
+  cssTheme: "Tokyo Night"
+  theme: obsidian
+  showViewHeader: true
+  showRibbon: true
+  translucency: true
+
+macos_obsidian_core_plugins:
+  file-explorer: true
+  global-search: true
+  switcher: true
+  graph: true
+  backlink: true
+  canvas: true
+  outgoing-link: true
+  tag-pane: true
+  properties: false
+  page-preview: true
+  daily-notes: true
+  templates: true
+  note-composer: true
+  command-palette: true
+  slash-command: false
+  editor-status: true
+  bookmarks: true
+  markdown-importer: false
+  zk-prefixer: false
+  random-note: false
+  outline: true
+  word-count: true
+  slides: false
+  audio-recorder: false
+  workspaces: false
+  file-recovery: true
+  publish: false
+  sync: false
+  webviewer: false
+  footnotes: false
+  bases: true
+
+# Community theme referenced by appearance.cssTheme above.
+macos_obsidian_theme:
+  name: "Tokyo Night"
+  repo: tcmmichaelb139/obsidian-tokyonight
+  version: "1.1.8"
+
+# Community plugins installed on the reference machine. `files` are the release
+# assets to fetch; `enabled` is written to community-plugins.json. Add a
+# `data` key (or keep it in ansible-vault for secrets) to seed data.json.
+macos_obsidian_plugins:
+  - id: buttons
+    name: "Buttons"
+    repo: shabegom/buttons
+    version: 0.9.13
+    files: [manifest.json, main.js, styles.css]
+    enabled: false
+  - id: caissa
+    name: "Caissa"
+    repo: ekrizdis367/obsidian-caissa
+    version: 2.0.0
+    files: [manifest.json, main.js, styles.css]
+    enabled: true
+  - id: calendar
+    name: "Calendar"
+    repo: liamcain/obsidian-calendar-plugin
+    version: 1.5.10
+    files: [manifest.json, main.js]
+    enabled: false
+  - id: cm-typewriter-scroll-obsidian
+    name: "Typewriter Scroll"
+    repo: deathau/cm-typewriter-scroll-obsidian
+    version: 0.2.2
+    files: [manifest.json, main.js, styles.css]
+    enabled: false
+  - id: dataview
+    name: "Dataview"
+    repo: blacksmithgu/obsidian-dataview
+    version: 0.5.68
+    files: [manifest.json, main.js, styles.css]
+    enabled: true
+  - id: fix-math
+    name: "Fix Math"
+    repo: loglux/fix-math-for-obsidian
+    version: 1.0.33
+    files: [manifest.json, main.js]
+    enabled: true
+  - id: leader-hotkeys-obsidian
+    name: "Leader Hotkeys"
+    repo: tgrosinger/leader-hotkeys-obsidian
+    version: 0.2.1
+    files: [manifest.json, main.js, styles.css]
+    enabled: true
+  - id: notebook-navigator
+    name: "Notebook Navigator"
+    repo: johansan/notebook-navigator
+    version: 3.5.0
+    files: [manifest.json, main.js, styles.css]
+    enabled: false
+  - id: obsidian-checklist-plugin
+    name: "Checklist"
+    repo: delashum/obsidian-checklist-plugin
+    version: 3.1.0
+    files: [manifest.json, main.js, styles.css]
+    enabled: false
+  - id: obsidian-day-planner
+    name: "Day Planner"
+    repo: ivan-lednev/obsidian-day-planner
+    version: 0.35.1
+    files: [manifest.json, main.js, styles.css]
+    enabled: false
+  - id: obsidian-excalidraw-plugin
+    name: "Excalidraw"
+    repo: zsviczian/obsidian-excalidraw-plugin
+    version: 2.22.0
+    files: [manifest.json, main.js, styles.css]
+    enabled: true
+  - id: obsidian-git
+    name: "Git"
+    repo: vinzent03/obsidian-git
+    version: 2.38.2
+    files: [manifest.json, main.js, styles.css]
+    enabled: false
+  - id: obsidian-icon-folder
+    name: "Iconize"
+    repo: florianwoelki/obsidian-iconize
+    version: 2.14.7
+    files: [manifest.json, main.js, styles.css]
+    enabled: false
+  - id: obsidian-kanban
+    name: "Kanban"
+    repo: obsidian-community/obsidian-kanban
+    version: 2.0.51
+    files: [manifest.json, main.js, styles.css]
+    enabled: false
+  - id: obsidian-latex-suite
+    name: "Latex Suite"
+    repo: artisticat1/obsidian-latex-suite
+    version: 1.14.1
+    files: [manifest.json, main.js, styles.css]
+    enabled: false
+  - id: obsidian-linter
+    name: "Linter"
+    repo: platers/obsidian-linter
+    version: 1.35.0
+    files: [manifest.json, main.js, styles.css]
+    enabled: false
+  - id: obsidian-local-rest-api
+    name: "Local REST API"
+    repo: coddingtonbear/obsidian-local-rest-api
+    version: 3.6.1
+    files: [manifest.json, main.js, styles.css]
+    enabled: true
+  - id: obsidian-relative-line-numbers
+    name: "Relative Line Numbers"
+    repo: nadavspi/obsidian-relative-line-numbers
+    version: 3.0.0
+    files: [manifest.json, main.js, styles.css]
+    enabled: true
+  - id: obsidian-reminder-plugin
+    name: "Reminder"
+    repo: uphy/obsidian-reminder
+    version: 1.6.4
+    files: [manifest.json, main.js, styles.css]
+    enabled: false
+  - id: obsidian-style-settings
+    name: "Style Settings"
+    repo: obsidian-community/obsidian-style-settings
+    version: 1.0.9
+    files: [manifest.json, main.js, styles.css]
+    enabled: false
+  - id: obsidian-tasks-plugin
+    name: "Tasks"
+    repo: obsidian-tasks-group/obsidian-tasks
+    version: 7.23.1
+    files: [manifest.json, main.js, styles.css]
+    enabled: true
+  - id: obsidian-vimrc-support
+    name: "Vimrc Support"
+    repo: esm7/obsidian-vimrc-support
+    version: 0.10.1
+    files: [manifest.json, main.js]
+    enabled: true
+  - id: paste-reformatter
+    name: "Paste Reformatter"
+    repo: keathmilligan/obsidian-paste-reformatter
+    version: 1.4.2
+    files: [manifest.json, main.js, styles.css]
+    enabled: false
+  - id: table-editor-obsidian
+    name: "Advanced Tables"
+    repo: tgrosinger/advanced-tables-obsidian
+    version: 0.22.1
+    files: [manifest.json, main.js, styles.css]
+    enabled: false
+  - id: tasknotes
+    name: "TaskNotes"
+    repo: callumalpass/tasknotes
+    version: 4.15.0
+    files: [manifest.json, main.js, styles.css]
+    enabled: false
+  - id: templater-obsidian
+    name: "Templater"
+    repo: silentvoid13/Templater
+    version: 2.19.3
+    files: [manifest.json, main.js, styles.css]
+    enabled: false

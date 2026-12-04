@@ -1,0 +1,10 @@
+---
+# Secrets for the LiveSync server. Fill these in, then `make encrypt` (the
+# Makefile picks up any vault*.yml) before committing.
+#
+# CouchDB admin credentials: set on first container boot, also entered on
+# each device in the LiveSync plugin.
+livesync_db_password: CHANGEME
+# Tailscale auth key for this node (admin console -> Settings -> Keys).
+# Use a reusable, tagged key so re-provisioning doesn't need a new one.
+livesync_ts_authkey: CHANGEME

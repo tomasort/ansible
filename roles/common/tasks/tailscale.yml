@@ -1,0 +1,31 @@
+---
+# Tailscale. macOS uses the official app (pkg cask, prompts for the system
+# extension on first launch); Linux uses the official install script, which
+# wires up the distro package repo. `tailscale up` is left to the user: it
+# needs an auth key / browser login, so it is not automated here.
+- name: Install Tailscale (macOS; official app)
+  community.general.homebrew_cask:
+    name: tailscale-app
+    state: present
+  when: ansible_os_family == 'Darwin'
+  tags: [tailscale]
+
+- name: Install Tailscale (Linux; official install script)
+  # ponytail: creates means install-once; upgrades come from the distro package
+  # manager (apt/dnf) afterward, not this play.
+  ansible.builtin.shell:
+    cmd: set -o pipefail; curl -fsSL https://tailscale.com/install.sh | sh
+    creates: /usr/bin/tailscale
+    executable: /bin/bash
+  become: true
+  when: ansible_os_family != 'Darwin'
+  tags: [tailscale]
+
+- name: Enable and start tailscaled (Linux)
+  ansible.builtin.service:
+    name: tailscaled
+    enabled: true
+    state: started
+  become: true
+  when: ansible_os_family != 'Darwin'
+  tags: [tailscale]

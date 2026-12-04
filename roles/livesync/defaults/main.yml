@@ -1,0 +1,15 @@
+---
+# Self-hosted LiveSync server: CouchDB for the Obsidian vault, reachable from
+# devices over the tailnet (HTTPS via `tailscale serve`), never the LAN.
+# `livesync_dir` should live on the NVMe home disk on the CasaOS box.
+livesync_dir: /mnt/Storage1_nvme-storage/livesync
+livesync_image: "couchdb:3.4"
+livesync_container_name: obsidian-livesync
+livesync_port: 5984
+livesync_db_name: obsidiannotes
+livesync_db_user: admin
+# CouchDB's image runs as this uid; the bind-mounted data dir must match.
+livesync_couchdb_uid: 5984
+# Tailscale node name; the sync URL becomes
+# https://<livesync_ts_hostname>.<your-tailnet>.ts.net
+livesync_ts_hostname: zima

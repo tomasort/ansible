@@ -1,0 +1,13 @@
+services:
+  couchdb:
+    image: {{ livesync_image }}
+    container_name: {{ livesync_container_name }}
+    user: "{{ livesync_couchdb_uid }}:{{ livesync_couchdb_uid }}"
+    environment:
+      COUCHDB_USER: {{ livesync_db_user }}
+      COUCHDB_PASSWORD: {{ livesync_db_password }}
+    volumes:
+      - ./data:/opt/couchdb/data
+    ports:
+      - "127.0.0.1:{{ livesync_port }}:5984"
+    restart: unless-stopped

@@ -17,6 +17,13 @@
   environment:
     PATH: "/opt/homebrew/bin:/opt/homebrew/sbin:{{ lookup('env', 'PATH') }}"
 
+  # Tag-scoped runs (e.g. --tags tailscale) skip implicit fact gathering unless
+  # it is tagged `always`; common's Tailscale task branches on ansible_os_family.
+  pre_tasks:
+    - name: Gather facts (required by tag-scoped runs)
+      ansible.builtin.setup:
+      tags: [always]
+
   roles:
     # Installs Homebrew itself if missing. Must run before the macos role,
     # which installs apps with the plain homebrew modules.

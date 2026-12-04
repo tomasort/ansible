@@ -17,6 +17,10 @@
 - name: Import homebrew tasks
   ansible.builtin.import_tasks: "homebrew.yml"
 
+- name: Import Obsidian tasks
+  ansible.builtin.import_tasks: "obsidian.yml"
+  tags: [personal]
+
 - name: Import aerospace tasks
   ansible.builtin.import_tasks: "aerospace.yml"
 
