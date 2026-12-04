@@ -1,0 +1,36 @@
+---
+# Anki add-ons from AnkiWeb (ids in vars/anki.yml). Nothing is vendored: the
+# installer downloads each .ankiaddon and writes the meta.json Anki expects.
+# Anki reads addons21 at startup, so it must be quit while we write.
+- name: Load Anki add-on list
+  ansible.builtin.include_vars: anki.yml
+
+- name: Check whether Anki is running
+  ansible.builtin.command: pgrep -x Anki
+  register: macos_anki_proc
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Require Anki to be quit before installing add-ons
+  ansible.builtin.assert:
+    that: macos_anki_proc.rc != 0
+    fail_msg: "Quit Anki first; add-on changes are read at startup."
+
+- name: Ensure the Anki addons directory exists
+  ansible.builtin.file:
+    path: "{{ macos_anki_addons_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Install missing Anki add-ons from AnkiWeb
+  ansible.builtin.command:
+    argv: >-
+      {{ ['python3', role_path + '/files/install_anki_addons.py',
+          macos_anki_addons_dir, item.id | string]
+         + (['--disabled'] if item.disabled | default(false) else []) }}
+  loop: "{{ macos_anki_addons }}"
+  loop_control:
+    label: "{{ item.id }}"
+  register: macos_anki_addon_result
+  changed_when: "'installed ' in macos_anki_addon_result.stdout"

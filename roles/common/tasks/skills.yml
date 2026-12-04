@@ -4,13 +4,13 @@
 # this file only restores the external sources they point at.
 
 # diagram-design skill = git submodule (externals/diagram-design)
-- name: Init dotfiles git submodules (diagram-design skill)
-  ansible.builtin.shell: "git submodule update --init externals/diagram-design"
+- name: Init dotfiles git submodules (diagram-design skill)  # noqa: command-instead-of-module
+  ansible.builtin.command: "git submodule update --init externals/diagram-design"
   args:
     chdir: "{{ [home, 'dotfiles'] | path_join }}"
     creates: "{{ [home, 'dotfiles', 'externals', 'diagram-design', 'skills', 'diagram-design', 'SKILL.md'] | path_join }}"
-  register: submodule_result
-  changed_when: 'submodule_result.stdout is search("Submodule")'
+  register: common_submodule_result
+  changed_when: 'common_submodule_result.stdout is search("Submodule")'
   tags: [skills, dotfiles]
 
 # open-code-review opencode plugin = single tracked file (dotfiles/.config/opencode/plugins);
@@ -23,36 +23,38 @@
     executable: "{{ home }}/.local/node/bin/npm"
   environment:
     PATH: "{{ home }}/.local/node/bin:{{ ansible_env.PATH }}"
-  register: ocr_plugin_deps
+  register: common_ocr_plugin_deps
   changed_when: false
   tags: [skills, dotfiles]
 
 - name: Verify OpenCodeReview opencode plugin is stowed
   ansible.builtin.stat:
     path: "{{ home }}/.config/opencode/plugins/open-code-review.ts"
-  register: ocr_plugin_file
+  register: common_ocr_plugin_file
   changed_when: false
   tags: [skills, dotfiles]
 
 - name: Assert OpenCodeReview opencode plugin file exists
   ansible.builtin.fail:
     msg: 'open-code-review.ts missing at ~/.config/opencode/plugins - run stow . from the dotfiles repo'
-  when: not ocr_plugin_file.stat.exists
+  when: not common_ocr_plugin_file.stat.exists
   tags: [skills, dotfiles]
 
-# hyperframes skill family = npm-managed, installs to ~/.claude/skills and ~/.agents/skills
-# (to update later on a running machine: npx hyperframes skills update)
-- name: Install HyperFrames skills via its CLI
+# Installed skills are whatever `npx skills` recorded in the tracked global
+# lockfile (dotfiles/.agents/.skill-lock.json, symlinked to ~/.agents). Adding a
+# skill is just `npx skills add …`, then committing the updated lockfile. On a
+# new machine, `update -g` restores every locked skill that is missing.
+- name: Install/restore global agent skills from the tracked lockfile
   ansible.builtin.command:
     argv:
       - "{{ home }}/.local/node/bin/npx"
       - -y
-      - hyperframes@latest
-      - skills
+      - skills@1.10.1
+      - update
+      - -g
+      - -y
   environment:
     PATH: "{{ home }}/.local/node/bin:{{ ansible_env.PATH }}"
-  args:
-    creates: "{{ home }}/.claude/skills/hyperframes/SKILL.md"
-  register: hyperframes_result
-  changed_when: 'hyperframes_result.stdout is not search("current") and hyperframes_result.stdout is search("Install|install")'
+  register: common_skills_update
+  changed_when: "'Updated' in common_skills_update.stdout or 'Installed' in common_skills_update.stdout"
   tags: [skills, dotfiles]

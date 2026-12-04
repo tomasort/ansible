@@ -21,6 +21,10 @@
   ansible.builtin.import_tasks: "obsidian.yml"
   tags: [personal, obsidian]
 
+- name: Import Anki add-on tasks
+  ansible.builtin.import_tasks: "anki.yml"
+  tags: [personal, anki]
+
 - name: Import aerospace tasks
   ansible.builtin.import_tasks: "aerospace.yml"
 

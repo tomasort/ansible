@@ -1,0 +1,16 @@
+---
+# Anki add-ons, installed from AnkiWeb by id (nothing vendored in the repo).
+# Anki must be quit while addons21 is written. Add an add-on by adding its
+# AnkiWeb id here; installed add-ons are skipped on later runs.
+macos_anki_addons_dir: "{{ home }}/Library/Application Support/Anki2/addons21"
+macos_anki_addons:
+  - { id: 1018107736 }            # Multi-Line Type Answer Box - 2
+  - { id: 1152543397 }            # Postpone cards review
+  - { id: 1374772155 }            # Image Occlusion Enhanced
+  - { id: 1463041493, disabled: true }  # Syntax Highlighting for Code
+  - { id: 1771074083 }            # Review Heatmap
+  - { id: 2055492159 }            # AnkiConnect (anki-mcp)
+  - { id: 272582198 }             # Syntax Highlighter (Shige)
+  - { id: 295889520 }             # Mini Format Pack
+  - { id: 613684242 }             # True Retention
+  - { id: 681236951, disabled: true }   # Multi-Line Type Answer Box (old)

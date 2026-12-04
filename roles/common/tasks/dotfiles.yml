@@ -12,9 +12,22 @@
   args:
     chdir: "{{ [home, 'dotfiles'] | path_join }}"
 
+# Folding is only used when the target directory is absent. Creating these
+# first makes stow descend and symlink each custom skill into the existing
+# ~/.agents/skills (installer-managed skills stay untouched), and keeps
+# OpenCode from writing into a symlinked ~/.config/opencode.
+- name: Ensure stow merge target dirs exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ [home, '.agents', 'skills'] | path_join }}"
+    - "{{ [home, '.config', 'opencode'] | path_join }}"
+
 - name: Run stow
-  ansible.builtin.shell: "stow . --verbose=2"
+  ansible.builtin.command: "stow . --verbose=2"
   args:
     chdir: "{{ [home, 'dotfiles'] | path_join }}"
-  register: result
-  changed_when: 'result.stderr is search("LINK: ")'
+  register: common_stow_result
+  changed_when: 'common_stow_result.stderr is search("LINK: ")'
