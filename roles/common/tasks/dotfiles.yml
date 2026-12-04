@@ -6,11 +6,34 @@
     dest: "{{ [home, 'dotfiles'] | path_join }}"
     clone: true
     force: true
+    version: main
 
 - name: Run pre-stow conflict resolution script
   ansible.builtin.command: "./remove_conflicting_files.sh"
   args:
     chdir: "{{ [home, 'dotfiles'] | path_join }}"
+  register: common_stow_conflict
+  changed_when: "'Backing up:' in common_stow_conflict.stdout"
+
+# Old machines have ~/.agents and ~/.config/opencode stowed as whole-directory
+# symlinks, so anything installed there lands inside the dotfiles tree. Replace
+# those folded symlinks with real dirs; stow then links each custom skill/config
+# entry in, and installers write to the real dirs instead of dotfiles.
+- name: Check for folded stow symlinks (old whole-directory layout)
+  ansible.builtin.stat:
+    path: "{{ item }}"
+    follow: false
+  loop:
+    - "{{ [home, '.agents'] | path_join }}"
+    - "{{ [home, '.config', 'opencode'] | path_join }}"
+  register: common_stow_folded
+
+- name: Replace folded stow symlinks with real directories
+  ansible.builtin.file:
+    path: "{{ item.item }}"
+    state: absent
+  loop: "{{ common_stow_folded.results }}"
+  when: item.stat.islnk
 
 # Folding is only used when the target directory is absent. Creating these
 # first makes stow descend and symlink each custom skill into the existing
