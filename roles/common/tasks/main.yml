@@ -148,3 +148,7 @@
 - name: Include uv installation
   ansible.builtin.import_tasks: "uv.yml"
   tags: [uv, minimal]
+
+- name: Include docker-sbx tasks
+  ansible.builtin.import_tasks: "docker-sbx.yml"
+  tags: [docker-sbx]

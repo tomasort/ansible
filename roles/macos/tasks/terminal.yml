@@ -3,12 +3,16 @@
     name: iterm2 
     state: present
 
-# Insall color scheme
-# curl -LJO https://raw.githubusercontent.com/mbadolato/iTerm2-Color-Schemes/master/schemes/GruvboxDark.itermcolors 
-# Change the preferences in com.googlecode.iterm2
-# The file has the colors and stuff in xml, but you can't use this directly in a plist file so we will have to figure that out. 
+- name: Ensure Ghostty is installed
+  community.general.homebrew_cask:
+    name: ghostty
+    state: present
 
-- name: Install Font 
+# iTerm2 settings (color presets, font, silenced bell, mark indicators)
+# now sync via the custom prefs folder — see iterm2.yml and the plist in the
+# dotfiles repo.
+
+- name: Install Font
   community.general.homebrew_cask:
     name: font-hack-nerd-font
     state: present
@@ -17,15 +21,6 @@
 #  community.general.homebrew_cask:
 #    name: opencode
 #    state: present
-
-# Set the font
-# Look for "Normal Font" = "HackNFP-Regular 14";
-# then you can set it using defaults write. Read the man pages and see if we can "decompile" the plist and then recompile with the value we want. 
-
-# remove the left arrow on prompt line
-# We need to set this to 0 "Show Mark Indicators" = 0; in the profile. 
-
-# silence the bell I think you would need to seaarch for "Silence Bell"
 
 # Install colorls
 # brew install ruby

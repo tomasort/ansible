@@ -1,0 +1,32 @@
+---
+# iTerm2 configuration sync. The full settings plist is captured in the
+# dotfiles repo (~/dotfiles/.iterm2/com.googlecode.iterm2.plist, stowed to
+# ~/.iterm2) and iTerm2's built-in custom-prefs-folder support makes the app
+# read AND write its settings there — covering the old terminal.yml TODOs
+# (color presets, Hack Nerd Font, silenced bell, mark indicators).
+# Applies at the next iTerm2 launch. No killall handler on purpose: killing
+# iTerm2 mid-play would take the terminal running the playbook with it.
+
+- name: Point iTerm2 at the dotfiles prefs folder
+  community.general.osx_defaults:
+    domain: com.googlecode.iterm2
+    key: PrefsCustomFolder
+    type: string
+    value: "{{ [home, '.iterm2'] | path_join }}"
+    state: present
+
+- name: Load iTerm2 prefs from the custom folder
+  community.general.osx_defaults:
+    domain: com.googlecode.iterm2
+    key: LoadPrefsFromCustomFolder
+    type: boolean
+    value: true
+    state: present
+
+- name: Suppress the prefs-changes-lost reminder
+  community.general.osx_defaults:
+    domain: com.googlecode.iterm2
+    key: NoSyncNeverRemindPrefsChangesLostForFile
+    type: boolean
+    value: true
+    state: present

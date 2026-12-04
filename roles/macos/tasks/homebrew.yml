@@ -50,6 +50,7 @@
       #- docker
       - google-chrome
       - brave-browser
+      - firefox
       - visual-studio-code
       - balenaetcher
       #- vlc
@@ -65,12 +66,28 @@
       #- appgrid
       - audio-hijack
       - bonjeff
-      - copyclip
-      #- copyq
+      # copyclip moved to the MAS list in macos.yml (same app, brew cask
+      # would collide with the App Store copy in /Applications)
+      - copyq
       - mactex
       #- basictex
       - stats # menu bar system monitor
     state: present
+  tags: [homebrew]
+
+# XQuartz must be running for the ssh -X clipboard bridge (xclip/xsel on the
+# linux boxes sync to the mac pasteboard through it). Without it every ssh -X
+# prints "connect /tmp/.X11-unix/X0: No such file or directory".
+- name: Check if XQuartz is running
+  ansible.builtin.command: pgrep -x X11.bin
+  register: xquartz_running
+  changed_when: false
+  failed_when: false
+  tags: [homebrew]
+
+- name: Launch XQuartz
+  ansible.builtin.command: open -a XQuartz
+  when: xquartz_running.rc != 0
   tags: [homebrew]
 
 - name: Install personal Homebrew packages
@@ -112,5 +129,8 @@
       - obs
       #- dolphin
       #- diffusionbee # stable diffusion locally
+      - skim # PDF reader/annotator
+      - freefilesync
+      - yacreader
     state: present
   tags: [personal, homebrew]

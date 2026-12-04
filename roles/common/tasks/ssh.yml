@@ -22,6 +22,9 @@
     state: present
     key: "{{ lookup('file', [home, key + '.pub'] | path_join) }}"
 
+# X11 forwarding is for the Macs: they are the ssh clients in the xclip
+# clipboard bridge (see the XQuartz task in the macos role). Headless Linux
+# boxes have no use for a client-side ForwardX11.
 - name: Ensure X11 forwarding is enabled on the client side
   ansible.builtin.lineinfile:
     path: /etc/ssh/ssh_config
@@ -30,6 +33,7 @@
     line: 'ForwardX11 yes'
     firstmatch: true
   become: true
+  when: ansible_os_family == 'Darwin'
 
 - name: Ensure X11 forwarding is disabled for github.com
   ansible.builtin.blockinfile:
@@ -40,6 +44,25 @@
         ForwardX11 no
     insertbefore: '^Host \*'
   become: true
+  when: ansible_os_family == 'Darwin'
+
+# On Linux, undo any ForwardX11 the pre-gating runs wrote: the stock
+# default is off, so removing our line/block restores that.
+- name: Remove X11 forwarding from the client config (Linux)
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/ssh_config
+    regexp: '^ForwardX11 yes$'
+    state: absent
+  become: true
+  when: ansible_os_family != 'Darwin'
+
+- name: Remove the github.com X11 block (Linux)
+  ansible.builtin.blockinfile:
+    path: /etc/ssh/ssh_config
+    marker: "# {mark} ANSIBLE MANAGED BLOCK - GITHUB X11"
+    state: absent
+  become: true
+  when: ansible_os_family != 'Darwin'
 
 - name: Ensure github.com is in known_hosts
   ansible.builtin.shell: >

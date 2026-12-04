@@ -32,7 +32,13 @@
         mas_installed_apps:
           - { id: 497799835, name: "Xcode" }
           - { id: 1410709951, name: "Smart Countdown Timer" }
-          - { id: 1120214373, name: "Battery Health 2: Stats & Info" }
+          # - { id: 1120214373, name: "Battery Health 2: Stats & Info" }
           - { id: 1395414535, name: "TaskTab: Simple To Do List" }
           - { id: 441258766, name: "Magnet" }
+          - { id: 1444383602, name: "Goodnotes" }
+          - { id: 430300762, name: "Murasaki - EPUB Reader" }
+          - { id: 6468120888, name: "CleanMyKeyboard" }
+          - { id: 595191960, name: "CopyClip - Clipboard History" }
+          - { id: 1452453066, name: "Hidden Bar" }
+          - { id: 375589283, name: "Parcel - Delivery Tracking" }
       tags: [mas]
