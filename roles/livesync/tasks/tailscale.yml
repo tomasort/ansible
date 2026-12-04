@@ -1,0 +1,43 @@
+---
+# Expose CouchDB to the tailnet over HTTPS. Tailscale obtains and renews the
+# certificate automatically once HTTPS certificates are enabled for the
+# tailnet (admin console -> DNS). Skipped when running with
+# `--skip-tags livesync-tailscale`.
+- name: Read current Tailscale state
+  ansible.builtin.command: tailscale status --json
+  become: true
+  register: livesync_ts_state
+  changed_when: false
+  failed_when: false
+
+- name: Connect this node to the tailnet
+  ansible.builtin.command:
+    argv:
+      - tailscale
+      - up
+      - "--authkey={{ livesync_ts_authkey }}"
+      - "--hostname={{ livesync_ts_hostname }}"
+      - --accept-dns=false
+  become: true
+  when: >-
+    livesync_ts_state.rc != 0 or
+    (livesync_ts_state.stdout | from_json).BackendState != 'Running'
+  changed_when: false
+  no_log: true
+
+- name: Expose CouchDB over HTTPS on the tailnet
+  ansible.builtin.command: tailscale serve --bg {{ livesync_port }}
+  become: true
+  changed_when: false
+
+- name: Read this node's tailnet DNS name
+  ansible.builtin.command: tailscale status --json
+  become: true
+  register: livesync_ts_status
+  changed_when: false
+
+- name: Show the LiveSync server URL
+  ansible.builtin.debug:
+    msg:
+      - "LiveSync server: https://{{ (livesync_ts_status.stdout | from_json).Self.DNSName | trim('.') }}"
+      - "Obsidian: install 'Self-hosted LiveSync', enter that URL, DB '{{ livesync_db_name }}', user '{{ livesync_db_user }}'."

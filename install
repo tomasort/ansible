@@ -42,7 +42,7 @@ install_ansible() {
   fi
 
   echo "Installing/upgrading latest ansible-core via uv..."
-  uv tool install --reinstall ansible-core --with python-debian
+  uv tool install --reinstall ansible-core --with python-debian --with requests
 
   if ! command -v ansible >/dev/null 2>&1; then
     echo "ansible installed but not on PATH; add ~/.local/bin and re-run:" >&2
