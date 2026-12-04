@@ -29,8 +29,10 @@
     # which installs apps with the plain homebrew modules.
     - role: geerlingguy.mac.homebrew
       tags: [homebrew]
-    - macos
+    # common first: its ssh.yml installs the git key the macos role's obsidian
+    # tasks need to clone the vault from GitHub.
     - common
+    - macos
     # Mac App Store apps; there is no plain mas module, so this stays a role.
     # Must override mas_installed_apps (the modern var) — the role's defaults
     # ship example apps that would otherwise be installed too.
