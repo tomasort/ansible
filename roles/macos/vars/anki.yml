@@ -11,6 +11,8 @@ macos_anki_addons:
   - { id: 1771074083 }            # Review Heatmap
   - { id: 2055492159 }            # AnkiConnect (anki-mcp)
   - { id: 272582198 }             # Syntax Highlighter (Shige)
-  - { id: 295889520 }             # Mini Format Pack
+  # 295889520 (Mini Format Pack) was removed from AnkiWeb (404); copy the
+  # folder from an existing install if you still need it.
+  # - { id: 295889520 }
   - { id: 613684242 }             # True Retention
   - { id: 681236951, disabled: true }   # Multi-Line Type Answer Box (old)

@@ -17,6 +17,7 @@ import re
 import shutil
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
@@ -40,10 +41,16 @@ def install(addons_dir: str, addon_id: str, disabled: bool) -> bool:
         return False
 
     req = urllib.request.Request(URL.format(id=addon_id), headers=UA)
-    with urllib.request.urlopen(req, timeout=90) as resp:
-        data = resp.read()
-        final_url = resp.geturl()
-        disposition = resp.headers.get("Content-Disposition", "")
+    try:
+        with urllib.request.urlopen(req, timeout=90) as resp:
+            data = resp.read()
+            final_url = resp.geturl()
+            disposition = resp.headers.get("Content-Disposition", "")
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            print(f"unavailable {addon_id} (404 on AnkiWeb)")
+            return False
+        raise
 
     if not data.startswith(b"PK"):
         raise RuntimeError(f"download for {addon_id} is not a zip archive")
